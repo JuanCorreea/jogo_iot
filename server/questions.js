@@ -1,0 +1,31 @@
+// Banco de perguntas. Formato: [categoria, enunciado, [alternativas], indiceCorreto, explicacao]
+// As alternativas são embaralhadas pelo servidor a cada rodada.
+const CATEGORIES = [
+  { name: 'Estoque inteligente', icon: '📦', color: '#22d3ee' },
+  { name: 'Rastreamento logístico', icon: '🚚', color: '#a855f7' },
+  { name: 'Controle de consumo', icon: '⚡', color: '#ec4899' },
+  { name: 'Manutenção de ativos', icon: '🛠️', color: '#f59e0b' },
+  { name: 'Fundamentos de IoT', icon: '🌐', color: '#3b82f6' },
+  { name: 'RFID e dispositivos', icon: '📡', color: '#10b981' },
+];
+const RAW = [
+  [0,'Um armazém instalou etiquetas RFID, mas o estoque continua divergente. A leitura só ocorre na entrada, nunca na saída. Qual a causa mais provável?',['Faltam leitores na saída, então as baixas não são registradas','O RFID não funciona com mercadorias em movimento','A etiqueta perde os dados após a primeira leitura','Cada produto precisaria de GPS'],0,'A tecnologia só gera valor onde há leitura. Sem ponto de leitura na saída, o sistema não vê as baixas.'],
+  [0,'Qual indicador melhor mostra que um estoque monitorado por IoT está reduzindo desperdícios?',['Quantidade de sensores instalados','Menos perdas por vencimento e falta de produtos ao longo do tempo','Volume de dados armazenados','Número de relatórios emitidos'],1,'O valor da IoT está no resultado de negócio (menos perdas), não na quantidade de tecnologia.'],
+  [0,'Uma prateleira com sensor de peso detecta nível mínimo e o sistema gera automaticamente um pedido de compra. Isso é:',['Apenas monitoramento','Automação a partir de dados de sensor','Rastreamento por satélite','Backup de dados'],1,'Monitorar é observar; automatizar é agir sem intervenção humana a partir dos dados.'],
+  [1,'Para acompanhar em tempo real a posição de um caminhão numa rodovia, qual tecnologia é a mais adequada?',['RFID passivo','Código de barras','GPS com transmissão de dados','Etiqueta de papel'],2,'O RFID passivo só identifica quando passa por um leitor; o GPS informa posição contínua.'],
+  [1,'Um contêiner passa por um portal com leitor RFID no porto. O que o sistema sabe com certeza?',['A rota completa já percorrida','Que o contêiner passou por aquele ponto naquele momento','A temperatura interna','A velocidade atual'],1,'RFID registra eventos de passagem por leitores, não o trajeto contínuo.'],
+  [1,'Por que sensor de temperatura numa carga refrigerada agrega mais que apenas rastrear a localização?',['A localização já garante a qualidade','Registra as condições da carga e permite agir antes da perda','Reduz o consumo de combustível','Substitui o motorista'],1,'Saber onde a carga está não diz se ela está em condições adequadas.'],
+  [2,'Medidores inteligentes mostram pico de consumo de energia às 18h. Qual a melhor decisão baseada em dados?',['Ignorar, pois é normal','Reprogramar equipamentos não essenciais para fora do horário de pico','Desligar os medidores','Comprar mais medidores'],1,'Dados de consumo servem para decisões como deslocar cargas e reduzir custo.'],
+  [2,'Qual a diferença entre medir e controlar o consumo?',['Não há diferença','Medir coleta dados; controlar age sobre equipamentos conforme regras','Controlar só é possível manualmente','Medir exige internet e controlar não'],1,'Medição gera informação; controle usa a informação para atuar.'],
+  [2,'Uma empresa instala sensores de consumo de água, mas ninguém analisa os dados. O que se espera?',['Economia automática','Nenhuma melhoria: dado sem análise e decisão não gera valor','Redução da conta só pela instalação','Mais segurança'],1,'Coletar não basta; é preciso interpretar e decidir.'],
+  [3,'A manutenção preditiva difere da corretiva porque:',['Conserta apenas depois da quebra','Usa dados (vibração, temperatura) para prever falhas e agir antes','Troca peças em datas fixas, sempre','Dispensa técnicos'],1,'Corretiva reage à falha; preventiva segue calendário; preditiva usa o estado real do ativo.'],
+  [3,'O sensor de vibração de um motor mostra aumento gradual ao longo de semanas. Qual a melhor ação?',['Esperar o motor parar','Programar uma inspeção antes da falha','Trocar toda a linha de produção','Desativar o alerta'],1,'A tendência de piora é exatamente o sinal que a manutenção preditiva busca.'],
+  [3,'Qual risco de uma manutenção preditiva mal calibrada?',['Nunca erra','Falsos alarmes que geram paradas desnecessárias','Elimina todos os custos','Torna os sensores inúteis para sempre'],1,'Limites mal definidos geram alertas falsos e custo sem benefício.'],
+  [4,'O que caracteriza a IoT, e não apenas "estar na internet"?',['Um site de notícias','Objetos físicos com sensores/atuadores que coletam e trocam dados','Um e-mail corporativo','Um notebook navegando'],1,'IoT conecta coisas físicas ao mundo digital por sensores e atuadores.'],
+  [4,'Um dispositivo conectado à internet é automaticamente "inteligente"?',['Sim, conectar basta','Não: a inteligência vem da análise dos dados e das regras de decisão','Sim, se tiver Wi-Fi','Somente se for caro'],1,'Conectividade é o meio; inteligência é o que se faz com os dados.'],
+  [4,'Qual é uma limitação ou risco real da IoT?',['Dispositivos nunca falham','Maior superfície de ataque e preocupações com privacidade','Não consome energia','Não funciona em escala'],1,'Mais dispositivos conectados exigem atenção a segurança e privacidade.'],
+  [5,'Qual a principal vantagem do RFID sobre o código de barras?',['Sempre custa menos','Leitura sem linha de visão e de vários itens ao mesmo tempo','Só lê um item por vez','Dispensa leitor'],1,'O código de barras exige visada direta e leitura individual.'],
+  [5,'A Alexa comandando uma lâmpada inteligente é exemplo de:',['RFID passivo','Dispositivos conectados e automação residencial','GPS','Código de barras'],1,'Assistente e lâmpada trocam comandos pela rede: automação com dispositivos conectados.'],
+  [5,'De onde uma etiqueta RFID passiva obtém energia?',['De uma bateria interna','Do sinal de rádio emitido pelo leitor','De painel solar','De um cabo'],1,'Etiquetas passivas são alimentadas pelo campo do leitor, por isso são baratas e duráveis.'],
+].map((r, i) => ({ id: 'Q' + String(i + 1).padStart(3, '0'), cat: r[0], text: r[1], options: r[2], correct: r[3], explanation: r[4], difficulty: 'intermediária' }));
+module.exports = { CATEGORIES, QUESTIONS: RAW };
